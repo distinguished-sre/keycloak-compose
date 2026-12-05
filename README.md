@@ -63,7 +63,7 @@ The Grafana login form is disabled (`GF_AUTH_DISABLE_LOGIN_FORM=true`). Sign-in 
 - **OAuth (PKCE)** — Grafana acts as a public client with PKCE `S256`, no client_secret.
 - **Auto-provisioned dashboards** — Grafana pulls dashboards from `grafana/dashboards/` via provisioning. The datasource UID is hardcoded (`P02FBFF047EDBB13A`) and matches between `datasources.yml` and the dashboard JSON.
 - **Realm import** — `keycloak/realm.json` is imported at startup, with `${VAR}` substitution from env.
-- **JVM/Agroal/JGroups metrics** — exposed on management port `9000`, scraped by Prometheus every 15s, 30d retention.
+- **JVM/Agroal metrics** — exposed on management port `9000`, scraped by Prometheus every 15s, 30d retention.
 - **Healthchecks with `start_period`** — correct startup ordering, `depends_on.condition: service_healthy`.
 - **Security baseline** — `no-new-privileges:true` on all services, custom docker network, containers with explicit names.
 
@@ -82,23 +82,26 @@ If you point `api_url`/`token_url` at `localhost`, Grafana will resolve `localho
 
 ## Metrics
 
-Endpoint: `http://keycloak:9000/metrics` (inside the docker network), enabled via `KC_METRICS_ENABLED=true` + `KC_HEALTH_ENABLED=true` (the latter is required to open management port 9000).
+Endpoint: `http://keycloak:9000/metrics` (inside the docker network), enabled via `KC_METRICS_ENABLED=true` + `KC_HEALTH_ENABLED=true` (either one makes Keycloak open management port 9000).
 
 The `keycloak-general.json` dashboard covers:
 - **JVM:** heap (used/committed/max), GC pause count/duration, threads, classloader
 - **Agroal (connection pool):** idle/acquired/awaiting connections, leak detection, acquisition time
-- **System:** CPU, load average, available processors
+- **System:** load average, available processors
 
 ## Management commands
 
 ```sh
-# Full restart with rebuild
+# Full restart
 docker compose down && docker compose up -d
 
 # Tear down along with volumes (tmpfs is ephemeral anyway)
 docker compose down -v
 
-# Restart a single service (e.g. after editing realm.json)
+# Re-import the realm after editing realm.json (an existing realm is not re-imported; down wipes the tmpfs database)
+docker compose down && docker compose up -d
+
+# Restart a single service
 docker compose restart keycloak
 
 # Service health
@@ -126,7 +129,7 @@ Most often this is a URL mismatch. Set `GF_LOG_LEVEL=debug` in `.env`, restart g
 Typical cases:
 - `redirect_uri mismatch` → `redirectUris` in `realm.json` doesn't match Grafana's actual callback (`/login/generic_oauth`).
 - `connection refused` to token_url → `token_url` is using `localhost` instead of `keycloak`.
-- `invalid issuer` → `KC_HOSTNAME` is misconfigured.
+- `invalid issuer` → the browser-facing `KC_HOSTNAME`/`KC_PORT` in `.env` don't match the URL you open in the browser.
 
 ### Keycloak takes a long time to start / healthcheck fails
 
