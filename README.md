@@ -92,14 +92,11 @@ The `keycloak-general.json` dashboard covers:
 ## Management commands
 
 ```sh
-# Full restart
+# Full restart; also re-imports realm.json (an existing realm is not re-imported, and down wipes the tmpfs database)
 docker compose down && docker compose up -d
 
 # Tear down along with volumes (tmpfs is ephemeral anyway)
 docker compose down -v
-
-# Re-import the realm after editing realm.json (an existing realm is not re-imported; down wipes the tmpfs database)
-docker compose down && docker compose up -d
 
 # Restart a single service
 docker compose restart keycloak
