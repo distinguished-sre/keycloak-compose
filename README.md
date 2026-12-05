@@ -56,7 +56,7 @@ The first start takes ~60 seconds (Keycloak imports the realm and runs migration
 | Keycloak   | http://localhost:8080              | `admin` / `keycloak`  |
 | Prometheus | http://localhost:9090              | no authentication     |
 
-The Grafana login form is disabled (`GF_AUTH_DISABLE_LOGIN_FORM=true`). Sign-in is only via the "Sign in with Keycloak" button → user `admin` / `grafana`.
+The Grafana login form is disabled (`GF_AUTH_DISABLE_LOGIN_FORM=true`). Sign-in is only via the "Sign in with Keycloak" button → user `admin` / `grafana`, who gets the Grafana Admin role (`GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH`).
 
 ## Key features
 
